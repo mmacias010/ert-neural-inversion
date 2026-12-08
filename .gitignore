@@ -40,8 +40,8 @@ docs/poster_draft.md
 docs/stage1b_summary_for_chen.md
 inr_results/agu_poster/
 inr_results/group3_update/
-inr_results/poster_comparison.png
-inr_results/talk_*.png
+inr_results/talk_*
+inr_results/poster_*
 
 # Cluster batch scripts (University of Iowa Argon)
 *.job
