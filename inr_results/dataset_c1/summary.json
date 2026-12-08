@@ -1,0 +1,49 @@
+{
+  "samples": 10000,
+  "seed_range": [
+    0,
+    9999
+  ],
+  "missing_seeds": 0,
+  "duplicate_seeds": 0,
+  "measurements_per_sample": 1026,
+  "label_shape": [
+    32,
+    128
+  ],
+  "non_finite_samples": 0,
+  "non_positive_samples": 0,
+  "label_log10_range": [
+    -0.6612799763679504,
+    4.978755950927734
+  ],
+  "rhoa_log10_range": [
+    -1.4694066049782366,
+    4.228244019364594
+  ],
+  "rhoa_outside_model_range_by_10pct": 1831,
+  "background_counts": {
+    "layered": 3353,
+    "faulted": 3360,
+    "layered_faulted": 3287
+  },
+  "anomaly_counts": {
+    "none": 1933,
+    "rectangle": 1956,
+    "triangle": 2092,
+    "ellipse": 1922,
+    "mixed": 2097
+  },
+  "samples_with_surface_contact": 6781,
+  "surface_contact_within_m": {
+    "0.1": 810,
+    "0.25": 2056,
+    "0.5": 3807,
+    "1": 6781
+  },
+  "cell_size_m": [
+    0.5,
+    0.5
+  ],
+  "shards": 40
+}

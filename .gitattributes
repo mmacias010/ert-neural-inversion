@@ -1,0 +1,3 @@
+# Argon runs these with bash, which fails on CRLF line endings.
+*.job text eol=lf
+*.sh  text eol=lf

@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Environments
+.venv
+.cache
+
+# Scheduler logs
+logs/
+*.log
+
+# Field data -- group-owned, not redistributed
+*.xlsx
+
+# Generated datasets -- large, and reproducible from make_dataset.py
+data/
+
+# Training runs -- checkpoints and logs
+runs/
+
+# Personal material -- kept locally, not part of the public project
+# (posters, talks, emails, slide decks, Word exports and the scripts that build them)
+*.pptx
+*.docx
+agu_poster_figures.py
+build_agu_poster.py
+build_group3_update.py
+group3_update_figures.py
+make_email_docx.py
+poster_figure.py
+talk_figures.py
+docs/email_*.md
+docs/lightning_talk.md
+docs/poster_draft.md
+docs/stage1b_summary_for_chen.md
+inr_results/agu_poster/
+inr_results/group3_update/
+inr_results/poster_comparison.png
+inr_results/talk_*.png
+
+# Cluster batch scripts (University of Iowa Argon)
+*.job
+
+# Raw ParFlow output -- group-owned; the one slice used is in resistivity_models_2d/
+parflow_models/
+
+# Editor and assistant settings
+.vscode/
+.claude/
