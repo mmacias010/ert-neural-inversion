@@ -7,6 +7,13 @@ model is represented.
 Miranda Macias, University of Texas at El Paso
 RESESS internship 2026, hosted by the University of Iowa
 
+**Status: work in progress.** The project has two parts:
+
+| part | approach | status |
+|---|---|---|
+| Stage 1 | neural networks fitted to one dataset at a time, inside a physics-based inversion | complete; results below |
+| Group 3 | supervised networks trained on a large synthetic dataset | in progress; see [Current work](#current-work-group-3-supervised-benchmark) |
+
 ---
 
 ## The question
@@ -27,8 +34,8 @@ conventional :  m (one value per cell)  ->  G(m)  ->  predicted data
 neural       :  (x, z) -> f_theta -> m  ->  G(m)  ->  predicted data
 ```
 
-There is no pre-training and no database. Each inversion fits one dataset from
-scratch, in the deep-image-prior sense.
+In Stage 1 there is no pre-training and no database. Each inversion fits one
+dataset from scratch, in the deep-image-prior sense.
 
 ## Seven methods, identical conditions
 
@@ -66,6 +73,29 @@ noise — while differing by 1.34 in log-RMS and carrying model errors of 0.731 
 1.221. Average error and anomaly geometry also converge differently: the leading
 network matched TV on model error while placing anomaly centroids 2.8x farther
 from truth.
+
+## Current work: Group 3 supervised benchmark
+
+The second part compares supervised inversion networks: each is trained on many
+synthetic subsurface models and their simulated surveys, then predicts a
+resistivity section directly from new data. The goal is to compare published
+architectures on identical data, splits, noise and metrics.
+
+- **Dataset:** random layered and faulted geology with buried anomalies,
+  simulated with the same 2.5D finite-element solver. The first group, C1, uses
+  flat ground and one fixed survey: 48 electrodes, Wenner and dipole-dipole,
+  1,026 measurements per sample. Specification and status:
+  [`docs/group3_dataset_spec.md`](docs/group3_dataset_spec.md).
+- **Loader:** an 80/10/10 train/validation/test split assigned by seed, noise
+  added at load time (0–10%), one shared normalization, and metrics reported
+  over the whole section and over a coverage mask of the cells the survey
+  actually resolves.
+- **Networks:** ERSInvNet (a U-Net on pseudosection images) is implemented and
+  runs end to end. Next: the Aleardi CNN, ERT-TransNet and a hybrid vision
+  transformer. See [`docs/group3_network_comparison.md`](docs/group3_network_comparison.md).
+- **Not yet reportable:** the 10,000-sample C1 pilot has a known forward-modeling
+  error where strong resistivity contrasts reach the surface, so results on it
+  validate the pipeline only. The full 30,000-sample set waits on that fix.
 
 ## Install
 
@@ -109,13 +139,18 @@ uv run python stage1b_geometry.py     # IoU, centroid error, SSIM, magnitude
 uv run python overfit_check.py        # does optimizing past the noise level hurt?
 ```
 
-Synthetic dataset and supervised network (work in progress):
+Group 3 synthetic dataset and supervised network (work in progress). A small
+end-to-end run, all on CPU:
 
 ```bash
-uv run python make_dataset.py 0 100 --workers 4 --out data/c1      # 100 samples (seeds 0-99)
-uv run python check_dataset.py data/c1                             # integrity checks
-uv run python train_network.py ersinvnet --data data/c1 --limit-train 64 --limit-val 16 --epochs 2 --base-channels 16   # quick CPU check
+uv run python make_dataset.py 0 100 --workers 4 --out data/c1      # 100 samples (seeds 0-99), ~5 min
+uv run python check_dataset.py data/c1                             # integrity checks and figures
+uv run python make_coverage.py data/c1                             # coverage mask, needed for evaluation
+uv run python train_network.py ersinvnet --data data/c1 --limit-train 64 --limit-val 16 --epochs 2 --base-channels 16   # quick check
 ```
+
+The full C1 set is 10,000 samples (about 9 core-hours to simulate); a real
+ERSInvNet training run took about 20 minutes on a data-center GPU.
 
 ## Layout
 
@@ -136,13 +171,14 @@ training loop that couples Torch autograd to the NumPy/SciPy forward solver is i
 ## Attribution
 
 The `deepert/` forward-modelling and inversion library — everything outside
-`deepert/inr/` and `deepert/dataset/` — was developed by **Hang Chen's group at
-the University of Iowa** and is vendored here so this repository runs
-standalone. It is their work, not mine.
+`deepert/inr/`, `deepert/dataset/` and `deepert/supervised/` — was developed by
+**Hang Chen's group at the University of Iowa** and is vendored here so this
+repository runs standalone. It is their work, not mine.
 
 My contribution is the neural reparameterization layer (`deepert/inr/`), the
-synthetic-dataset generator (`deepert/dataset/`), the benchmark harnesses, the
-analysis scripts, and the write-ups in `docs/`.
+synthetic-dataset generator (`deepert/dataset/`), the supervised-training
+pipeline (`deepert/supervised/`), the benchmark harnesses, the analysis
+scripts, and the write-ups in `docs/`.
 
 `resistivity_models_2d/` contains a single ParFlow-derived timestep used as an
 evaluation target, included with permission; the raw simulation output stays in

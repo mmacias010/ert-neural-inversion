@@ -117,7 +117,7 @@ Because DC resistivity is exactly scale-invariant (scaling all lengths by k leav
   - unseen survey sizes (e.g. electrode counts outside the training range)
   - unseen topography (ParFlow terrain only in testing)
 
-**Compute (measured for C1):** a forward solve for all 1,026 measurements takes about 3.2 s in float64 on the ~30,000-cell simulation mesh (2.65 s in float32; one core, Windows laptop). 10,000 samples is therefore roughly 9 core-hours, about 15 minutes on 40 Argon cores (`run_dataset_c1.job`). A finer mesh near the surface will add to this: a mesh with 3× as many cells took 11–18 s per sample.
+**Compute (measured for C1):** a forward solve for all 1,026 measurements takes about 3.2 s in float64 on the ~30,000-cell simulation mesh (2.65 s in float32; one core, Windows laptop). 10,000 samples is therefore roughly 9 core-hours, about 15 minutes on 40 cores (`make_dataset.py --workers 40`). A finer mesh near the surface will add to this: a mesh with 3× as many cells took 11–18 s per sample.
 
 ## File format
 
@@ -135,13 +135,13 @@ Compressed `.npz` shards of 250 consecutive samples, written by `make_dataset.py
 
 About 19 kB per sample (≈ 190 MB per 10,000).
 
-Every sample can be regenerated from its seed and the stored settings (to within solver round-off, which differs slightly between machines), and its true model rebuilt from `params` on any mesh or grid. That is why the resistivity on the simulation mesh is **not** stored: it would add ~120 kB per sample for something reproducible exactly. Still to add: a **coverage mask** (cells the survey resolves), computed once per survey for coverage-masked metrics.
+Every sample can be regenerated from its seed and the stored settings (to within solver round-off, which differs slightly between machines), and its true model rebuilt from `params` on any mesh or grid. That is why the resistivity on the simulation mesh is **not** stored: it would add ~120 kB per sample for something reproducible exactly. The **coverage mask** (output-grid cells the survey resolves) is computed once per dataset directory by `make_coverage.py` and stored next to the shards as `coverage.npz`; see `deepert/supervised/coverage.py` for the rule.
 
 ## Implementation order
 
 1. Model generator for levels A and B, with unit tests and visual checks: **done** (`deepert/dataset/geology.py`, `tests/test_geology.py`, gallery from `geology_samples.py`)
-2. C1 forward modeling, pilot of 10,000 samples: **done** (`deepert/dataset/acquisition.py`, `deepert/dataset/generate.py`, `make_dataset.py`, `run_dataset_c1.job`). The pilot was run on Argon before the electrode-contact issue was settled, and in float32. It passed the integrity checks (no missing seeds, no invalid values, classes balanced; `check_dataset.py`, figures in `inr_results/dataset_c1/`). It carries the accuracy problem described under Forward modeling, so it serves for building the pipeline but not for reported results.
-3. Noise-adding data loader and 80/10/10 split; train one network (ERT-TransNet or ERSInvNet) on the pilot to validate the pipeline end to end
+2. C1 forward modeling, pilot of 10,000 samples: **done** (`deepert/dataset/acquisition.py`, `deepert/dataset/generate.py`, `make_dataset.py`). The pilot was run on Argon before the electrode-contact issue was settled, and in float32. It passed the integrity checks (no missing seeds, no invalid values, classes balanced; `check_dataset.py`, figures in `inr_results/dataset_c1/`). It carries the accuracy problem described under Forward modeling, so it serves for building the pipeline but not for reported results.
+3. Noise-adding data loader and 80/10/10 split; train one network on the pilot to validate the pipeline end to end: **done** (`deepert/supervised/`: split, load-time noise and normalization in `data.py`, network input formats in `formats.py`, ERSInvNet in `ersinvnet.py`, metrics with and without the coverage mask in `metrics.py` and `coverage.py`, training and evaluation in `train.py`; entry points `make_coverage.py` and `train_network.py`; `tests/test_supervised.py`). ERSInvNet trained and evaluated on the pilot end to end. Because the pilot carries the contact error, these runs check the pipeline only and are not reported as results. Remaining loader work: held-out class sets and the 10k/20k/30k size-study subsets.
 4. Fix the surface-contact accuracy problem and check it against a finer mesh; then the size study and the full C1 set, regenerated in float64
 5. C2 and C3
 6. Time-lapse dataset (stage 2)
